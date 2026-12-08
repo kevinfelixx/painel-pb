@@ -1852,6 +1852,8 @@ function vAnuncios(){
 const CS_PAROU=/sumiu|parou de responder|sem retorno|n[ãa]o respond/i;
 const CS_DIREITO=/renda|laudo|incapacidade|j[áa] recebe|advogado|deu entrada|sem registro|afastad|sequela|\bmei\b|aut[ôo]nomo|aposentad|degenerativ|acidente recente|regi[ãa]o|curios|terceiro|curatela|dificuldade|eleg[íi]vel|j[áa] tentou/i;
 function csGrupo(m){return CS_PAROU.test(m)?"Parou de responder":CS_DIREITO.test(m)?"Não tem direito":"Outros motivos"}
+/* rótulo antigo do Datacrazy marcado para não usar: tira o prefixo e soma ao motivo igual */
+function csMot(m){return String(m).replace(/^\s*z\s*[·.\-–:]?\s*n[ãa]o\s+usar\s*[·.\-–:]?\s*/i,"").trim()||m}
 function vCasos(){
   const p=st.p;
   const sit=ATUALIZADO&&/^\d{2}\/\d{2}\/\d{4}/.test(ATUALIZADO)?ATUALIZADO.slice(6,10)+"-"+ATUALIZADO.slice(3,5)+"-"+ATUALIZADO.slice(0,2):addDias(DADOS_ATE,1);
@@ -1863,7 +1865,7 @@ function vCasos(){
   if(p.ini<"2026-10-03"&&p.fim>="2026-10-03")h+=`<div class="insight"><span class="badge b-x">início da base</span><span><b>A base de casos começa em 03/10/2026.</b> Outubro não tem os dias 1 e 2.</span></div>`;
   opsSel().forEach(op=>{
     const col=opCor(op),nome=op==="BPC"?"BPC / LOAS":"Auxílio-Acidente";
-    const R=BASE.filter(x=>x.op===op&&x.d>=p.ini&&x.d<=p.fim&&x.m.startsWith("cs_"));
+    const R=BASE.filter(x=>x.op===op&&x.d>=p.ini&&x.d<=p.fim&&x.m.startsWith("cs_")).map(x=>x.mot?{...x,mot:csMot(x.mot)}:x);
     const t={};R.forEach(x=>{if(!x.mot)t[x.m]=(t[x.m]||0)+x.v});
     const qc=t.cs_qc||0,qp=t.cs_qp||0,qa=t.cs_qa||0,nq=t.cs_nq||0,ab=t.cs_ab||0,Q=qc+qp+qa,L=Q+nq+ab;
     if(!L){h+=`<div class="blk"><span class="lbl">${nome}</span><p class="note">Nenhum lead registrado na base de casos neste mês.</p></div>`;return}
