@@ -177,6 +177,8 @@ td.who{display:flex;align-items:center;gap:8px}
 .rs{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 8.5em;gap:10px;align-items:center;font-size:14px}
 .rs .n{color:var(--ink-2);text-align:right;white-space:nowrap}
 @media (max-width:560px){.rs{grid-template-columns:minmax(0,1fr) 7em}.rs .bar{grid-column:1/-1;order:3}}
+/* v5.24 (PL 10): aba Casos, caixas estreitas: barra embaixo do texto */
+.cs .rs{grid-template-columns:minmax(0,1fr) auto}.cs .rs .bar{grid-column:1/-1;order:3}
 .heat td.h{text-align:center;font-weight:700;min-width:64px}
 .insight{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:10px 12px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line)}
 .insight b{white-space:normal}.insight>span{min-width:0}
@@ -895,6 +897,7 @@ gfgLNctbXnnw0KFF++BnlbuZvhSB2MGDNzXEUkhuPt1E4CYCNxG4icBNBP4/QuD/Ah9MKdT+/YBuAAAA
       <a href="#closers" data-v="closers">Closers</a>
       <a href="#anuncios" data-v="anuncios">Anúncios</a>
       <a href="#motivos" data-v="motivos">Motivos</a>
+      <a href="#casos" data-v="casos">Casos</a>
       <a href="#simulador" data-v="simulador">Simulador</a>
     </nav>
   </div>
@@ -945,6 +948,8 @@ function gerarFicticio(){
   let s=20261109; const r=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
   const pois=l=>{if(l<=0)return 0;if(l>30)return Math.max(0,Math.round(l+Math.sqrt(l)*(r()+r()+r()-1.5)*1.4));let L=Math.exp(-l),k=0,p=1;do{k++;p*=r()}while(p>L);return k-1};
   const pick=w=>{const t=Object.values(w).reduce((a,b)=>a+b,0);let x=r()*t;for(const k in w){x-=w[k];if(x<=0)return k}return Object.keys(w)[0]};
+  let s2=20261208; const r2=()=>{s2|=0;s2=s2+0x6D2B79F5|0;let t=Math.imul(s2^s2>>>15,1|s2);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const pick2=w=>{const t=Object.values(w).reduce((a,b)=>a+b,0);let x=r2()*t;for(const k in w){x-=w[k];if(x<=0)return k}return Object.keys(w)[0]};
   const out=[]; const fim=D(DADOS_ATE);
   for(let dt=D("2026-06-01");dt<=fim;dt.setDate(dt.getDate()+1)){
     const d=iso(dt), wd=dt.getDay(), fds=(wd===0||wd===6), f=fds?.5:1;
@@ -962,6 +967,11 @@ function gerarFicticio(){
       const nq=Math.round((leads-q)*.8); const acc={};
       for(let i=0;i<nq;i++){const k=pick(a.mix);acc[k]=(acc[k]||0)+1}
       for(const k in acc)out.push({d,op:a.op,cod:a.cod,m:"nq",mot:k,v:acc[k]});
+      /* v5.24 (PL 10): casos por mês de entrada, gerador à parte para não mudar os números fictícios das outras abas */
+      {const cq=Math.round(q*a.c*.8),qp=Math.round((q-cq)*.5),qa=q-cq-qp,ab0=Math.max(0,leads-q-nq),velho=d<addDias(DADOS_ATE,-15),mv=velho?Math.round(ab0*(.6+r2()*.3)):0,mes=d.slice(0,7)+"-01";
+        [["cs_qc",cq],["cs_qp",qp],["cs_qa",qa],["cs_nq",nq+mv],["cs_ab",ab0-mv]].forEach(([m,v])=>{if(v>0)out.push({d,op:a.op,cod:a.cod,m,v})});
+        for(const k in acc)out.push({d:mes,op:a.op,cod:a.cod,m:"cs_nqm",mot:k,v:acc[k]});if(mv)out.push({d:mes,op:a.op,cod:a.cod,m:"cs_nqm",mot:"Sumiu/Parou de Responder",v:mv});
+        for(let i=0;i<qp;i++){const k=pick2(PERDA[a.op]);out.push({d:mes,op:a.op,cod:a.cod,m:"cs_qpm",mot:k,v:1})}}
       const pd=pois(q*.35); const ap={};
       for(let i=0;i<pd;i++){const k=pick(PERDA[a.op]);ap[k]=(ap[k]||0)+1}
       for(const k in ap)out.push({d,op:a.op,cod:a.cod,m:"perda",mot:k,v:ap[k]});
@@ -1110,7 +1120,7 @@ addEventListener("hashchange",()=>{route();render()});
 /* Abas por clique: dentro do Apps Script a página roda numa moldura e o link "#aba" não pode mudar o endereço */
 document.querySelectorAll("nav.tabs a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();st.v=a.dataset.v;window.scrollTo(0,0);render()}));
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{aplicarTema();render()});
-function route(){const h=location.hash.slice(1);st.v=["comercial","operacoes","closers","anuncios","motivos","simulador"].includes(h)&&!(AGENCIA&&h==="simulador")?h:"comercial"}
+function route(){const h=location.hash.slice(1);st.v=["comercial","operacoes","closers","anuncios","motivos","casos","simulador"].includes(h)&&!(AGENCIA&&h==="simulador")?h:"comercial"}
 document.getElementById("protoBar").hidden=!PROTOTIPO;
 
 /* ===== gráficos ===== */
@@ -1832,6 +1842,61 @@ function vAnuncios(){
   document.querySelectorAll("table.ads th.srt").forEach(th=>th.onclick=()=>{const k=th.dataset.k;if((st.ads||"inv")===k)st.adsd=-(st.adsd||ORD_AD.find(x=>x[0]===k)[2]);else{st.ads=k;st.adsd=null}vAnuncios()});
 }
 
+/* ===== Casos (v5.24, PL 10, 08/12/2026) =====
+   Pedido do Renan: quantos casos seguem em aberto ou foram resolvidos. Decisões do Kevin (08/12/2026): cada lead conta no mês em que
+   chegou (data de criação no Datacrazy) e a tela mostra a situação no dia da atualização; "fechou" = ganho no Datacrazy, contrato
+   assinado ou ligado ao RG (não é o número oficial de contratos, que é o do Tracker); BPC e AA sempre separados; vê quem tem o link da
+   gestão (Kevin e Renan) e o do João Pedro. "Respondeu × não respondeu" entra quando a DC criar a marca no Datacrazy.
+   Fonte: TP · Base do funil (1 linha por negócio), só contagens: cs_qc, cs_qp, cs_qa, cs_nq, cs_ab por dia de entrada × anúncio;
+   motivos por mês de entrada × anúncio em cs_nqm e cs_qpm. */
+const CS_PAROU=/sumiu|parou de responder|sem retorno|n[ãa]o respond/i;
+const CS_DIREITO=/renda|laudo|incapacidade|j[áa] recebe|advogado|deu entrada|sem registro|afastad|sequela|\bmei\b|aut[ôo]nomo|aposentad|degenerativ|acidente recente|regi[ãa]o|curios|terceiro|curatela|dificuldade|eleg[íi]vel|j[áa] tentou/i;
+function csGrupo(m){return CS_PAROU.test(m)?"Parou de responder":CS_DIREITO.test(m)?"Não tem direito":"Outros motivos"}
+function vCasos(){
+  const p=st.p;
+  const sit=ATUALIZADO&&/^\d{2}\/\d{2}\/\d{4}/.test(ATUALIZADO)?ATUALIZADO.slice(6,10)+"-"+ATUALIZADO.slice(3,5)+"-"+ATUALIZADO.slice(0,2):addDias(DADOS_ATE,1);
+  const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+  const ord=t=>Object.entries(t).sort((a,b)=>b[1]-a[1]);
+  const barras=(lin,tot,col)=>tot?`<div class="reasons">${lin.map(([m,v,sub])=>`<div class="rs"><span>${esc(m)}${sub?`<div class="sub2">${sub}</div>`:""}</span><span class="bar"><span style="width:${tot?v/tot*100:0}%;background:${col}"></span></span><span class="n"><b>${fmtN(v)}</b> · ${fmtP(div(v,tot))}</span></div>`).join("")}</div>`:`<p class="note">Nenhum caso.</p>`;
+  let h=`<div class="sec-h"><h2>Casos · leads que chegaram em ${mesNome(p.k)}</h2><p>Chegaram de ${br(p.ini)} a ${br(p.fim)} · <b>situação em ${br(sit)}</b> · cada lead conta no mês em que chegou e aparece na situação de hoje</p></div>`;
+  if(p.parcial)h+=`<div class="insight"><span class="badge b-x">mês em andamento</span><span><b>Os leads mais novos ainda estão sendo atendidos.</b> Os números deste mês mudam todo dia; compare só com outro mês depois de ele terminar.</span></div>`;
+  if(p.ini<"2026-10-03"&&p.fim>="2026-10-03")h+=`<div class="insight"><span class="badge b-x">início da base</span><span><b>A base de casos começa em 03/10/2026.</b> Outubro não tem os dias 1 e 2.</span></div>`;
+  opsSel().forEach(op=>{
+    const col=opCor(op),nome=op==="BPC"?"BPC / LOAS":"Auxílio-Acidente";
+    const R=BASE.filter(x=>x.op===op&&x.d>=p.ini&&x.d<=p.fim&&x.m.startsWith("cs_"));
+    const t={};R.forEach(x=>{if(!x.mot)t[x.m]=(t[x.m]||0)+x.v});
+    const qc=t.cs_qc||0,qp=t.cs_qp||0,qa=t.cs_qa||0,nq=t.cs_nq||0,ab=t.cs_ab||0,Q=qc+qp+qa,L=Q+nq+ab;
+    if(!L){h+=`<div class="blk"><span class="lbl">${nome}</span><p class="note">Nenhum lead registrado na base de casos neste mês.</p></div>`;return}
+    const mNq={},mQp={};R.forEach(x=>{if(x.m==="cs_nqm")mNq[x.mot]=(mNq[x.mot]||0)+x.v;if(x.m==="cs_qpm")mQp[x.mot]=(mQp[x.mot]||0)+x.v});
+    const grp={"Não tem direito":0,"Parou de responder":0,"Outros motivos":0};for(const m in mNq)grp[csGrupo(m)]+=mNq[m];
+    const semMot=Math.max(0,nq-sum(mNq));if(semMot)grp["Outros motivos"]+=semMot;
+    const faixa={a:0,b:0,c:0};R.forEach(x=>{if(x.m!=="cs_ab")return;const dd=(D(sit)-D(x.d))/864e5;if(dd<=3)faixa.a+=x.v;else if(dd<=15)faixa.b+=x.v;else faixa.c+=x.v});
+    h+=`<div class="blk"><span class="lbl">${nome} · ${fmtN(L)} leads chegaram</span>
+      <div class="heroes">${tile("Tem direito e quis seguir",fmtN(Q),`${fmtP(div(Q,L))} dos leads · qualificados`,"",col)}${tile("Não seguiu",fmtN(nq),`${fmtP(div(nq,L))} dos leads · encerrados antes de qualificar`,"",col)}${tile("Ainda em aberto",fmtN(ab),`${fmtP(div(ab,L))} dos leads · sem decisão até hoje`,"",col)}</div>
+      <div class="heroes" style="margin-top:var(--gap)">
+        <div class="card cs"><h3>Dos que têm direito</h3><p class="sub">${fmtN(Q)} qualificados · o que aconteceu depois</p>${barras([["Fechou",qc],["Desistiu ou foi perdido",qp],["Ainda em aberto",qa]],Q,col)}
+          ${qp&&sum(mQp)?`<p class="sub" style="margin-top:14px">Por que desistiram</p>${barras(ord(mQp).slice(0,5),sum(mQp),col)}`:""}</div>
+        <div class="card cs"><h3>Por que não seguiu</h3><p class="sub">${fmtN(nq)} leads encerrados antes de qualificar</p>${barras(ord(grp).filter(x=>x[1]),nq,col)}
+          <p class="sub" style="margin-top:14px">Motivos mais comuns</p>${barras(ord(mNq).slice(0,6),nq,col)}</div>
+        <div class="card cs"><h3>Em aberto há quanto tempo</h3><p class="sub">${fmtN(ab)} leads sem decisão · dias desde a chegada até ${brc(sit)}</p>${barras([["Até 3 dias",faixa.a],["4 a 15 dias",faixa.b,"ainda dentro da régua de mensagens"],["Mais de 15 dias",faixa.c,"a régua já deveria ter encerrado"]],ab,col)}
+          <p class="note" style="margin-top:14px">Respondeu × não respondeu: em construção. O Datacrazy ainda não marca se o lead respondeu depois da 1ª mensagem; a DC vai propor como marcar.</p></div>
+      </div>`;
+    /* por anúncio */
+    const A={};R.forEach(x=>{const c=x.cod||"S/ inf",o=A[c]||(A[c]={cod:c,qc:0,qp:0,qa:0,nq:0,ab:0,mot:{}});if(x.mot){if(x.m==="cs_nqm")o.mot[x.mot]=(o.mot[x.mot]||0)+x.v}else o[x.m.slice(3)]+=x.v});
+    const lista=Object.values(A).map(o=>({...o,q:o.qc+o.qp+o.qa,l:o.qc+o.qp+o.qa+o.nq+o.ab}));
+    const grandes=lista.filter(o=>o.l>=10&&o.cod!=="S/ inf").sort((a,b)=>b.l-a.l),semOr=lista.find(o=>o.cod==="S/ inf"),peq=lista.filter(o=>o.l<10&&o.cod!=="S/ inf");
+    const junta=(L2,cod)=>L2.reduce((o,x)=>{["qc","qp","qa","nq","ab","q","l"].forEach(k=>o[k]+=x[k]);for(const m in x.mot)o.mot[m]=(o.mot[m]||0)+x.mot[m];return o},{cod,qc:0,qp:0,qa:0,nq:0,ab:0,q:0,l:0,mot:{}});
+    const linhas=[...grandes];if(peq.length===1)linhas.push(peq[0]);else if(peq.length)linhas.push(junta(peq,`Outros ${peq.length} anúncios (menos de 10 leads cada)`));if(semOr)linhas.push({...semOr,cod:"Sem origem"});
+    const top=ord(mNq).slice(0,4).map(x=>x[0]);
+    const tr=o=>`<tr><td><span class="code">${esc(o.cod)}</span></td><td><b>${fmtN(o.l)}</b></td><td>${fmtN(o.q)} <span class="tag">${fmtP(div(o.q,o.l))}</span></td><td>${fmtN(o.qc)}</td><td>${fmtN(o.nq)} <span class="tag">${fmtP(div(o.nq,o.l))}</span></td><td>${fmtN(o.ab)} <span class="tag">${fmtP(div(o.ab,o.l))}</span></td>${top.map(m=>{const v=o.mot[m]||0,f=div(v,o.nq);return `<td>${o.nq?fmtP(f):"—"}</td>`}).join("")}</tr>`;
+    h+=`<div class="blk" style="margin-top:var(--gap)"><span class="lbl">${nome} · por anúncio</span><div class="tbl-w"><table class="wide"><thead><tr><th>Anúncio</th><th>Leads</th><th>Tem direito</th><th>Fechou</th><th>Não seguiu</th><th>Em aberto</th>${top.map(m=>`<th style="white-space:normal;min-width:96px" title="fatia dos que não seguiram">${esc(m)}</th>`).join("")}</tr></thead><tbody>${linhas.map(tr).join("")}
+      <tr class="tot"><td>Total ${op}</td><td>${fmtN(L)}</td><td>${fmtN(Q)} <span class="tag">${fmtP(div(Q,L))}</span></td><td>${fmtN(qc)}</td><td>${fmtN(nq)} <span class="tag">${fmtP(div(nq,L))}</span></td><td>${fmtN(ab)} <span class="tag">${fmtP(div(ab,L))}</span></td>${top.map(m=>`<td>${fmtP(div(mNq[m]||0,nq))}</td>`).join("")}</tr></tbody></table></div>
+      <p class="note">As colunas de motivo mostram a fatia dos que não seguiram naquele anúncio. "Sem origem" = lead que chegou sem o código do anúncio.</p></div></div>`;
+  });
+  h+=`<p class="note" style="margin-top:var(--gap)">Como ler: cada lead cai numa caixa só. <b>Tem direito e quis seguir</b> = a closer abriu o negócio no Pipedrive (qualificado). <b>Fechou</b> conta pelo lead (ganho no Datacrazy, contrato assinado ou ligado ao Relatório Geral) e não é o número oficial de contratos, que é o do Tracker (aba Comercial). <b>Não seguiu</b> = encerrado antes de qualificar, pelo motivo marcado no Datacrazy; "parou de responder" é o fim da régua de mensagens. Fonte: base do funil da TP, atualizada todo dia às 07h.</p>`;
+  document.getElementById("view").innerHTML=h;
+}
+
 /* ===== Motivos ===== */
 function vMotivos(){
   const p=st.p,lista=porAnuncio(p.ini,p.fim),ant=porAnuncio(p.antIni,p.antFim);
@@ -1975,6 +2040,7 @@ function mesLiberado(p,v,op){
   /* v5.10: jan e fev só têm gasto e conversas por anúncio (histórico da Meta); as outras abas ficam travadas nesses meses */
   if(v!=="anuncios"&&!mesComBase(p))return false;
   if(v==="motivos")return BASE.some(x=>(x.m==="nq"||x.m==="perda"||x.m==="pc")&&x.d>=p.ini&&x.d<=p.fim&&(op==="ALL"||x.op===op));
+  if(v==="casos")return BASE.some(x=>x.m.startsWith("cs_")&&x.d>=p.ini&&x.d<=p.fim&&(op==="ALL"||x.op===op));
   return true;
 }
 function render(){
@@ -1985,7 +2051,7 @@ function render(){
   else if(st.opVolta){st.op=st.opVolta;st.opVolta=null;opf_.value=st.op}
   /* v5.7: aba com mês travado vai para o mês liberado mais recente; ao sair, volta ao mês de antes */
   if(!mesLiberado(st.p)){const q=P.find(x=>mesLiberado(x));if(q){if(!st.pVolta)st.pVolta=st.p;st.p=q;selMes.value=P.indexOf(q)}}
-  else if(st.pVolta&&!["simulador","motivos"].includes(st.v)){st.p=st.pVolta;st.pVolta=null;selMes.value=P.indexOf(st.p)}   /* v4.0: troca de tema antes de os números chegarem não redesenha a página vazia */
+  else if(st.pVolta&&!["simulador","motivos","casos"].includes(st.v)){st.p=st.pVolta;st.pVolta=null;selMes.value=P.indexOf(st.p)}   /* v4.0: troca de tema antes de os números chegarem não redesenha a página vazia */
   document.documentElement.dataset.dir=st.dir;
   document.querySelectorAll(".dirs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===st.dir));
   const ref=ATUALIZADO&&/^\d{2}\/\d{2}\/\d{4}/.test(ATUALIZADO)?addDias(ATUALIZADO.slice(6,10)+"-"+ATUALIZADO.slice(3,5)+"-"+ATUALIZADO.slice(0,2),-1):DADOS_ATE;
@@ -1993,7 +2059,7 @@ function render(){
   document.getElementById("cut").innerHTML=`Dados até <strong>${br(DADOS_ATE)}</strong><span class="srcs"> · ${fonte("Tracker",DADOS_ATE)}${fonte("Funil TP",FUNIL_ATE)}${fonte("Meta por anúncio",AN_ATE)}</span> · ${ATUALIZADO?"atualizado em "+esc(ATUALIZADO):"atualiza às 08h00"}${AVISOS?` · <span class="d-bad" title="${esc(AVISOS)}">fonte com aviso</span>`:""}`;
   document.querySelectorAll("nav.tabs a").forEach(a=>a.setAttribute("aria-current",a.dataset.v===st.v?"page":"false"));
   document.getElementById("view").classList.toggle("largo",st.v==="anuncios");
-  ({comercial:vComercial,operacoes:vOperacoes,closers:AGENCIA?vMedias:vClosers,anuncios:vAnuncios,motivos:vMotivos,simulador:vSimulador})[st.v]();
+  ({comercial:vComercial,operacoes:vOperacoes,closers:AGENCIA?vMedias:vClosers,anuncios:vAnuncios,motivos:vMotivos,casos:vCasos,simulador:vSimulador})[st.v]();
   marcarZeros();desenharTopo();entrada();
 }
 function boot(json){
